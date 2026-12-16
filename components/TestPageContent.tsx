@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Word } from '@/types/spelling';
 import { useSpellingStore } from '@/store/useSpellingStore';
 import { WordCard } from '@/components/WordCard';
@@ -11,11 +11,16 @@ import { Card } from '@/components/ui/card';
 
 interface TestPageContentProps {
   words: Word[];
+  pageNumber: number;
 }
 
-export function TestPageContent({ words }: TestPageContentProps) {
+export function TestPageContent({ words, pageNumber }: TestPageContentProps) {
   const [selectedWord, setSelectedWord] = useState<Word | null>(null);
-  const { autoMode, setAutoMode } = useSpellingStore();
+  const { autoMode, setAutoMode, setCurrentPage } = useSpellingStore();
+
+  useEffect(() => {
+    setCurrentPage(pageNumber);
+  }, [pageNumber, setCurrentPage]);
 
   const handleCardClick = (word: Word) => {
     setSelectedWord(word);

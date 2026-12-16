@@ -6,16 +6,16 @@ import { BookOpen, Award, Brain, Sparkles } from 'lucide-react';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-emerald-50">
       <div className="max-w-6xl mx-auto px-4 py-16">
         <div className="text-center mb-12">
           <div className="flex justify-center mb-6">
-            <div className="p-4 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full">
+            <div className="p-4 bg-gradient-to-br from-blue-500 to-emerald-600 rounded-full">
               <BookOpen className="h-16 w-16 text-white" />
             </div>
           </div>
           <h1 className="text-5xl md:text-6xl font-bold text-gray-800 mb-4">
-          2026 Canada Spelling Bee
+            Canada Spelling Bee 2027
           </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Practice spelling 200 words through fun, interactive cards. Click, listen, and spell your way to success!
@@ -37,10 +37,10 @@ export default function Home() {
             </div>
           </Card>
 
-          <Card className="p-6 bg-white border-2 border-purple-200 hover:shadow-lg transition-shadow">
+          <Card className="p-6 bg-white border-2 border-emerald-200 hover:shadow-lg transition-shadow">
             <div className="flex flex-col items-center text-center">
-              <div className="p-3 bg-purple-100 rounded-full mb-4">
-                <Sparkles className="h-8 w-8 text-purple-600" />
+              <div className="p-3 bg-emerald-100 rounded-full mb-4">
+                <Sparkles className="h-8 w-8 text-emerald-600" />
               </div>
               <h3 className="text-lg font-bold text-gray-800 mb-2">
                 Audio Support
@@ -51,10 +51,10 @@ export default function Home() {
             </div>
           </Card>
 
-          <Card className="p-6 bg-white border-2 border-pink-200 hover:shadow-lg transition-shadow">
+          <Card className="p-6 bg-white border-2 border-indigo-200 hover:shadow-lg transition-shadow">
             <div className="flex flex-col items-center text-center">
-              <div className="p-3 bg-pink-100 rounded-full mb-4">
-                <Award className="h-8 w-8 text-pink-600" />
+              <div className="p-3 bg-indigo-100 rounded-full mb-4">
+                <Award className="h-8 w-8 text-indigo-600" />
               </div>
               <h3 className="text-lg font-bold text-gray-800 mb-2">
                 Track Progress
@@ -88,11 +88,11 @@ export default function Home() {
               <p className="text-gray-700">Click on a numbered card</p>
             </div>
             <div>
-              <div className="text-3xl font-bold text-purple-600 mb-2">2</div>
+              <div className="text-3xl font-bold text-emerald-600 mb-2">2</div>
               <p className="text-gray-700">Listen to the word</p>
             </div>
             <div>
-              <div className="text-3xl font-bold text-pink-600 mb-2">3</div>
+              <div className="text-3xl font-bold text-indigo-600 mb-2">3</div>
               <p className="text-gray-700">Type your spelling</p>
             </div>
             <div>

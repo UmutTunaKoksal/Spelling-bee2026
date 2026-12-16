@@ -4,7 +4,7 @@ import { getWordsForPage, isValidPage, getTotalPages } from '@/lib/words';
 import { TestPageContent } from '@/components/TestPageContent';
 import { Pagination } from '@/components/Pagination';
 import { Button } from '@/components/ui/button';
-import { Chrome as Home } from 'lucide-react';
+import { Home } from 'lucide-react';
 
 interface TestPageProps {
   params: {
@@ -42,7 +42,7 @@ export default function TestPage({ params }: TestPageProps) {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h1 className="text-4xl font-bold text-gray-800 mb-2">
-                Spelling Bee - Page {pageNumber}
+                Spelling Bee 2027 - Page {pageNumber}
               </h1>
               <p className="text-gray-600">
                 Click on any card to hear the word and type your answer
@@ -56,7 +56,7 @@ export default function TestPage({ params }: TestPageProps) {
           </div>
         </div>
 
-        <TestPageContent words={words} />
+        <TestPageContent words={words} pageNumber={pageNumber} />
 
         <div className="bg-white rounded-lg shadow-md p-6">
           <Pagination currentPage={pageNumber} totalPages={getTotalPages()} />

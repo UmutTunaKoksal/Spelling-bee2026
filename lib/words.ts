@@ -1,7 +1,7 @@
 import { Word } from '@/types/spelling';
-import umutWordsData from '@/data/umut_spelling_bee_words.json';
+import words2027 from '@/data/canada-spelling-bee-2027-school-qualification.json';
 
-export const WORDS: Word[] = (umutWordsData as any[]).map(word => ({
+export const WORDS: Word[] = (words2027 as any[]).map(word => ({
   ...word,
   number: word.index,
 }));

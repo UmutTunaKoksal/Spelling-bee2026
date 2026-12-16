@@ -1,0 +1,9 @@
+{
+  "projectId": "61063048",
+  "functions": {
+    "auth-username": {
+      "hasChanged": false,
+      "hash": "e1e75a09c5cdf4358588e339a0a69d57ee42ac7cd176d5ff0475d672af7ab5b2"
+    }
+  }
+}

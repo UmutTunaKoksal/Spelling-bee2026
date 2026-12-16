@@ -2,9 +2,16 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { WordAnswer } from '@/types/spelling';
 
+export interface ProgressSnapshot {
+  answers: Record<number, WordAnswer>;
+  autoMode: boolean;
+  currentPage: number;
+}
+
 interface SpellingState {
   answers: Record<number, WordAnswer>;
   autoMode: boolean;
+  currentPage: number;
   setAnswer: (wordNumber: number, word: string, studentAnswer: string) => void;
   getAnswerStatus: (wordNumber: number) => 'correct' | 'incorrect' | 'unanswered';
   resetTest: () => void;
@@ -12,6 +19,8 @@ interface SpellingState {
   getTotalIncorrect: () => number;
   getIncorrectWords: () => WordAnswer[];
   setAutoMode: (enabled: boolean) => void;
+  setCurrentPage: (page: number) => void;
+  replaceState: (snapshot: ProgressSnapshot) => void;
 }
 
 export const useSpellingStore = create<SpellingState>()(
@@ -19,6 +28,7 @@ export const useSpellingStore = create<SpellingState>()(
     (set, get) => ({
       answers: {},
       autoMode: false,
+      currentPage: 1,
 
       setAnswer: (wordNumber: number, word: string, studentAnswer: string) => {
         const trimmedAnswer = studentAnswer.trim().toLowerCase();
@@ -44,7 +54,7 @@ export const useSpellingStore = create<SpellingState>()(
         return answer.isCorrect ? 'correct' : 'incorrect';
       },
 
-      resetTest: () => set({ answers: {} }),
+      resetTest: () => set({ answers: {}, currentPage: 1 }),
 
       getTotalCorrect: () => {
         const answers = Object.values(get().answers);
@@ -62,6 +72,15 @@ export const useSpellingStore = create<SpellingState>()(
       },
 
       setAutoMode: (enabled: boolean) => set({ autoMode: enabled }),
+
+      setCurrentPage: (page: number) => set({ currentPage: page }),
+
+      replaceState: (snapshot: ProgressSnapshot) =>
+        set({
+          answers: snapshot.answers,
+          autoMode: snapshot.autoMode,
+          currentPage: snapshot.currentPage,
+        }),
     }),
     {
       name: 'spelling-bee-storage',

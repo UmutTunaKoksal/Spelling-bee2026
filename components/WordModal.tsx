@@ -157,6 +157,11 @@ export function WordModal({ word, open, onClose, onNext }: WordModalProps) {
               <div className="text-xs text-gray-600">
                 <span className="font-medium">Part of Speech:</span> {word.part_of_speech || word.partOfSpeech}
               </div>
+              {word.etymology && word.etymology.trim() !== '' && (
+                <div className="text-xs text-gray-600">
+                  <span className="font-medium">Etymology:</span> {word.etymology}
+                </div>
+              )}
             </div>
           )}
 
