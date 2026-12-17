@@ -41,6 +41,32 @@ export default function ResultsPage() {
   const [loadingHistory, setLoadingHistory] = useState(true);
 
   useEffect(() => {
+    const deleteSession = async (sessionId: string) => {
+  if (!window.confirm('Delete this saved session?')) {
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from('test_sessions')
+    .delete()
+    .eq('id', sessionId)
+    .select('id');
+
+  if (error) {
+    console.error('Session deletion failed:', error);
+    alert('Could not delete the session.');
+    return;
+  }
+
+  if (!data?.length) {
+    alert('Session was not deleted. Check database permissions.');
+    return;
+  }
+
+  setPastSessions((previous) =>
+    previous.filter((session) => session.id !== sessionId)
+  );
+};
     let cancelled = false;
     (async () => {
       const { data, error } = await supabase
