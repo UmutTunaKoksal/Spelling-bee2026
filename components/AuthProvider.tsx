@@ -24,6 +24,7 @@ import {
 
 export interface SessionSummary {
   id: string;
+  sessionName: string | null;
   completedAt: string;
   totalCorrect: number;
   totalIncorrect: number;
