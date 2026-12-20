@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -46,7 +45,7 @@ interface AuthContextValue {
     password: string
   ) => Promise<string | null>;
   signOut: () => Promise<void>;
-  saveSessionSummary: () => Promise<void>;
+  saveSessionSummary: (sessionName: string) => Promise<void>;
   resetToCloudProgress: () => Promise<void>;
   hasResumableProgress: () => boolean;
   getResumablePage: () => number;
@@ -274,7 +273,6 @@ export function AuthProvider({
 
     const { data: subscription } =
       supabase.auth.onAuthStateChange((_event, nextSession) => {
-        // Run database operations outside the auth callback.
         setTimeout(() => {
           if (!cancelled) {
             void loadAccount(nextSession);
@@ -392,54 +390,58 @@ export function AuthProvider({
   }, [loadAccount, pushCloudProgress, snapshotNow]);
 
   // Save completed session to history
-  const saveSessionSummary = useCallback(async () => {
-    const user = readyUser.current;
-    if (!user) return;
+  const saveSessionSummary = useCallback(
+    async (sessionName: string) => {
+      const user = readyUser.current;
+      if (!user) return;
 
-    const store = useSpellingStore.getState();
+      const store = useSpellingStore.getState();
 
-    const totalCorrect = store.getTotalCorrect();
-    const totalIncorrect = store.getTotalIncorrect();
-    const totalAnswered = totalCorrect + totalIncorrect;
+      const totalCorrect = store.getTotalCorrect();
+      const totalIncorrect = store.getTotalIncorrect();
+      const totalAnswered = totalCorrect + totalIncorrect;
 
-    if (totalAnswered === 0) return;
+      if (totalAnswered === 0) return;
 
-    const totalWords = Object.keys(store.answers).length
-      ? Math.max(...Object.keys(store.answers).map(Number))
-      : 0;
-
-    const percentage =
-      totalWords > 0
-        ? Math.round((totalCorrect / totalWords) * 100)
+      const totalWords = Object.keys(store.answers).length
+        ? Math.max(...Object.keys(store.answers).map(Number))
         : 0;
 
-    await writeQueue.current;
+      const percentage =
+        totalWords > 0
+          ? Math.round((totalCorrect / totalWords) * 100)
+          : 0;
 
-    const { error } = await supabase
-      .from('test_sessions')
-      .insert({
-        user_id: user.id,
-        total_correct: totalCorrect,
-        total_incorrect: totalIncorrect,
-        total_words: totalWords,
-        percentage,
-        answers: store.answers,
-        word_list: 'canada-spelling-bee-2027-school-qualification',
-      });
+      await writeQueue.current;
 
-    if (error) {
-      console.error('Session summary save failed:', error);
-      return;
-    }
+      const { error } = await supabase
+        .from('test_sessions')
+        .insert({
+          user_id: user.id,
+          session_name: sessionName,
+          total_correct: totalCorrect,
+          total_incorrect: totalIncorrect,
+          total_words: totalWords,
+          percentage,
+          answers: store.answers,
+          word_list: 'canada-spelling-bee-2027-school-qualification',
+        });
 
-    console.log('Session summary saved');
+      if (error) {
+        console.error('Session summary save failed:', error);
+        return;
+      }
 
-    if (readyUser.current?.id !== user.id) return;
+      console.log('Session summary saved');
 
-    store.resetTest();
+      if (readyUser.current?.id !== user.id) return;
 
-    await pushCloudProgress(user, snapshotNow());
-  }, [pushCloudProgress, snapshotNow]);
+      store.resetTest();
+
+      await pushCloudProgress(user, snapshotNow());
+    },
+    [pushCloudProgress, snapshotNow]
+  );
 
   // Restore saved cloud progress
   const resetToCloudProgress = useCallback(async () => {
