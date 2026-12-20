@@ -154,10 +154,12 @@ export default function ResultsPage() {
     }
   };
 
-  const handleArchiveAndRestart = async () => {
-    await saveSessionSummary();
-    router.push('/page/1');
-  };
+const handleArchiveAndRestart = async () => {
+  const sessionName = window.prompt('Name this session:');
+  if (sessionName === null) return;
+  await saveSessionSummary(sessionName.trim());
+  router.push('/page/1');
+};
 
   const handleRestoreSession = (session: SessionSummary) => {
     (async () => {
