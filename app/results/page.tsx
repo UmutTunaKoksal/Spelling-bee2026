@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -54,7 +53,6 @@ export default function ResultsPage() {
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
 
-  // Load previous sessions
   useEffect(() => {
     let cancelled = false;
 
@@ -62,7 +60,7 @@ export default function ResultsPage() {
       const { data, error } = await supabase
         .from('test_sessions')
         .select(
-          'id, completed_at, total_correct, total_incorrect, total_words, percentage'
+          'id, session_name, completed_at, total_correct, total_incorrect, total_words, percentage'
         )
         .order('completed_at', { ascending: false })
         .limit(20);
@@ -77,6 +75,7 @@ export default function ResultsPage() {
         setPastSessions(
           data.map((s) => ({
             id: s.id,
+            sessionName: s.session_name,
             completedAt: s.completed_at,
             totalCorrect: s.total_correct,
             totalIncorrect: s.total_incorrect,
@@ -86,9 +85,7 @@ export default function ResultsPage() {
         );
       }
 
-      if (!cancelled) {
-        setLoadingHistory(false);
-      }
+      setLoadingHistory(false);
     })();
 
     return () => {
@@ -96,7 +93,6 @@ export default function ResultsPage() {
     };
   }, []);
 
-  // Permanently delete a saved session
   const deleteSession = async (sessionId: string) => {
     if (deletingSessionId !== null) return;
 
@@ -124,17 +120,13 @@ export default function ResultsPage() {
       }
 
       if (!data?.length) {
-        alert(
-          'Session was not deleted. Check database permissions.'
-        );
+        alert('Session was not deleted. Check database permissions.');
         return;
       }
 
       setPastSessions((previous) =>
         previous.filter((session) => session.id !== sessionId)
       );
-
-      console.log('Session deleted successfully');
     } catch (error) {
       console.error('Session deletion failed:', error);
       alert('An unexpected error occurred.');
@@ -154,12 +146,19 @@ export default function ResultsPage() {
     }
   };
 
-const handleArchiveAndRestart = async () => {
-  const sessionName = window.prompt('Name this session:');
-  if (sessionName === null) return;
-  await saveSessionSummary(sessionName.trim());
-  router.push('/page/1');
-};
+  const handleArchiveAndRestart = async () => {
+    const enteredName = window.prompt('Name this session:');
+    if (enteredName === null) return;
+
+    const sessionName = enteredName.trim();
+    if (!sessionName) {
+      window.alert('Please enter a session name.');
+      return;
+    }
+
+    await saveSessionSummary(sessionName);
+    router.push('/page/1');
+  };
 
   const handleRestoreSession = (session: SessionSummary) => {
     (async () => {
@@ -184,14 +183,9 @@ const handleArchiveAndRestart = async () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-emerald-50 py-8 px-4">
       <div className="max-w-6xl mx-auto">
-
         <div className="mb-8">
           <Link href="/">
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-2 mb-4"
-            >
+            <Button variant="outline" size="sm" className="gap-2 mb-4">
               <Home className="h-4 w-4" />
               Home
             </Button>
@@ -207,18 +201,13 @@ const handleArchiveAndRestart = async () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-
           <Card className="p-6 bg-white border-2 border-green-200">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-green-100 rounded-full">
                 <Award className="h-8 w-8 text-green-600" />
               </div>
-
               <div>
-                <p className="text-sm text-gray-600">
-                  Correct
-                </p>
-
+                <p className="text-sm text-gray-600">Correct</p>
                 <p className="text-3xl font-bold text-green-600">
                   {totalCorrect}
                 </p>
@@ -231,12 +220,8 @@ const handleArchiveAndRestart = async () => {
               <div className="p-3 bg-red-100 rounded-full">
                 <XCircle className="h-8 w-8 text-red-600" />
               </div>
-
               <div>
-                <p className="text-sm text-gray-600">
-                  Incorrect
-                </p>
-
+                <p className="text-sm text-gray-600">Incorrect</p>
                 <p className="text-3xl font-bold text-red-600">
                   {totalIncorrect}
                 </p>
@@ -249,12 +234,8 @@ const handleArchiveAndRestart = async () => {
               <div className="p-3 bg-blue-100 rounded-full">
                 <RotateCcw className="h-8 w-8 text-blue-600" />
               </div>
-
               <div>
-                <p className="text-sm text-gray-600">
-                  Score
-                </p>
-
+                <p className="text-sm text-gray-600">Score</p>
                 <p className="text-3xl font-bold text-blue-600">
                   {percentage}%
                 </p>
@@ -273,9 +254,7 @@ const handleArchiveAndRestart = async () => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-20">
-                      Word #
-                    </TableHead>
+                    <TableHead className="w-20">Word #</TableHead>
                     <TableHead>Your Answer</TableHead>
                     <TableHead>Correct Spelling</TableHead>
                   </TableRow>
@@ -287,11 +266,9 @@ const handleArchiveAndRestart = async () => {
                       <TableCell className="font-medium">
                         #{word.wordNumber}
                       </TableCell>
-
                       <TableCell className="text-red-600 font-medium">
                         {word.studentAnswer || '(no answer)'}
                       </TableCell>
-
                       <TableCell className="text-green-600 font-medium">
                         {word.word}
                       </TableCell>
@@ -319,7 +296,6 @@ const handleArchiveAndRestart = async () => {
 
         {!loadingHistory && pastSessions.length > 0 && (
           <Card className="p-6 bg-white mb-8">
-
             <h2 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
               <History className="h-6 w-6 text-indigo-600" />
               Previous Sessions
@@ -329,6 +305,7 @@ const handleArchiveAndRestart = async () => {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead>Name</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Correct</TableHead>
                     <TableHead>Incorrect</TableHead>
@@ -340,6 +317,7 @@ const handleArchiveAndRestart = async () => {
                 <TableBody>
                   {pastSessions.map((s) => (
                     <TableRow key={s.id}>
+                      <TableCell>{s.sessionName || 'Unnamed session'}</TableCell>
 
                       <TableCell>
                         {new Date(s.completedAt).toLocaleDateString(
@@ -368,7 +346,6 @@ const handleArchiveAndRestart = async () => {
 
                       <TableCell>
                         <div className="flex items-center gap-2">
-
                           <Button
                             variant="outline"
                             size="sm"
@@ -389,10 +366,8 @@ const handleArchiveAndRestart = async () => {
                               ? 'Deleting...'
                               : 'Delete'}
                           </Button>
-
                         </div>
                       </TableCell>
-
                     </TableRow>
                   ))}
                 </TableBody>
@@ -402,7 +377,6 @@ const handleArchiveAndRestart = async () => {
         )}
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-
           {totalAnswered > 0 && (
             <Button
               onClick={handleArchiveAndRestart}
@@ -428,7 +402,6 @@ const handleArchiveAndRestart = async () => {
               Continue Spelling Bee
             </Button>
           </Link>
-
         </div>
 
         {username && (
@@ -436,7 +409,6 @@ const handleArchiveAndRestart = async () => {
             Signed in as {username} — your progress is saved automatically.
           </p>
         )}
-
       </div>
     </div>
   );
